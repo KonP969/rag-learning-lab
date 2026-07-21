@@ -58,6 +58,8 @@ export function CrawlPanel({ onDocumentsAdded }: Props) {
             page_count: null,
             upload_date: new Date().toISOString(),
             char_count: 0,
+            source_type: "crawl",
+            source_url: event.url ?? null,
           };
           addedDocsRef.current = [...addedDocsRef.current, meta];
           setArticles((prev) => [...prev, { title: event.title!, url: event.url!, docId: event.doc_id! }]);

@@ -8,18 +8,12 @@ from typing import List, Dict, Optional
 
 from dotenv import load_dotenv
 
-# Znajdz .env: najpierw w katalogu backend (ROOT), potem w worktree
+# Load the local backend environment when it exists.
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 _BACKEND_DIR = os.path.abspath(os.path.join(_SCRIPT_DIR, "..", ".."))
-_REPO_ROOT = os.path.abspath(os.path.join(_BACKEND_DIR, ".."))
-_ENV_CANDIDATES = [
-    os.path.join(_BACKEND_DIR, ".env"),
-    os.path.join(_REPO_ROOT, ".worktrees", "feature", "scaffolding", "backend", ".env"),
-]
-for _env_path in _ENV_CANDIDATES:
-    if os.path.exists(_env_path):
-        load_dotenv(_env_path)
-        break
+_ENV_PATH = os.path.join(_BACKEND_DIR, ".env")
+if os.path.exists(_ENV_PATH):
+    load_dotenv(_ENV_PATH)
 
 from .rag_client import ask, get_documents, get_chunks, get_last_query_metrics, health_check
 from .cost_guard import CostGuard

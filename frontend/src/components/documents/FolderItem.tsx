@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Folder, FolderOpen, Pencil, Trash2, Check, X } from "lucide-react";
+import { Folder, FolderOpen, Pencil, Trash2 } from "lucide-react";
 import { useDroppable } from "@dnd-kit/core";
 
 interface FolderItemProps {

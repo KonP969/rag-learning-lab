@@ -1,105 +1,136 @@
 # RAG Learning Lab
 
-A local educational web app for learning the full Retrieval-Augmented Generation (RAG) pipeline hands-on — every stage visible and interactive.
+[![CI](https://github.com/KonP969/rag-learning-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/KonP969/rag-learning-lab/actions/workflows/ci.yml)
 
-Upload documents, tune chunking strategies, inspect embeddings, watch retrieval scoring, and trace the exact prompt sent to the LLM before you see the answer.
+An interactive local web app for exploring a Retrieval-Augmented Generation (RAG) pipeline end to end. Instead of hiding everything behind a chat window, it exposes the documents, chunks, embeddings, retrieval scores, assembled prompt, sources, latency and token cost.
 
-## What it does
+![RAG Learning Lab dashboard](docs/screenshots/rag-learning-lab-dashboard.png)
 
-| Panel | What you learn |
+## Pipeline at a glance
+
+`PDF / DOCX / TXT / blog URL` → `text extraction` → `chunking` → `OpenAI embeddings` → `ChromaDB retrieval` → `prompt assembly` → `answer with sources`
+
+## What you can inspect
+
+| Panel | What is visible |
 |---|---|
-| **Documents** | Upload PDF/DOCX/TXT or crawl a blog URL; organise into folders |
-| **Chunking Lab** | Compare fixed-size, recursive, and semantic chunking strategies side-by-side |
-| **Embeddings** | Generate OpenAI embeddings, visualise them in 2-D (PCA scatter plot), compare cosine similarity |
-| **Chat** | Ask questions; see retrieved chunks, relevance scores, the assembled prompt, and token cost |
-| **Metrics** | Session stats — tokens used, cost, query latency |
-| **Tutorial** | Built-in guided walkthrough of the full pipeline |
+| **Documents** | File upload or blog crawl, extracted text, folders and source metadata |
+| **Chunking Lab** | Fixed-size, recursive and sentence-based chunking with chunk statistics |
+| **Embeddings** | OpenAI embeddings projected to 2-D with PCA and cosine-similarity comparison |
+| **Chat** | Retrieved chunks, relevance scores, source references, the full prompt and token counts |
+| **Metrics** | Per-query latency, token usage and estimated API cost |
+| **Tutorial** | A built-in walkthrough of the complete workflow |
+
+### Built-in walkthrough
+
+![RAG Learning Lab tutorial](docs/screenshots/rag-learning-lab-tutorial.png)
 
 ## Stack
 
-- **Backend:** FastAPI · ChromaDB · OpenAI SDK · Python 3.9+
-- **Frontend:** React 18 · TypeScript · Vite · Tailwind CSS
+- **Backend:** FastAPI, ChromaDB, OpenAI SDK, Python
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS
+- **Quality checks:** Pytest, ESLint, TypeScript and GitHub Actions
 
-## Prerequisites
+## Run locally
+
+### Prerequisites
 
 - Python 3.9+
 - Node.js 18+
-- An OpenAI API key
-
-## Setup
+- An OpenAI API key for embeddings and chat
 
 ### 1. Clone
 
 ```bash
-git clone https://github.com/<your-username>/rag-learning-lab.git
+git clone https://github.com/KonP969/rag-learning-lab.git
 cd rag-learning-lab
 ```
 
-### 2. Backend
+### 2. Start the backend
 
 ```bash
 cd backend
 python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-# macOS / Linux
-source .venv/bin/activate
-
-pip install -r requirements.txt
-
-cp .env.example .env
-# Edit .env and add your OPENAI_API_KEY
-
-uvicorn main:app --reload --port 8000
 ```
 
-Backend runs at `http://localhost:8000` · Swagger UI: `http://localhost:8000/docs`
+Activate the environment:
 
-### 3. Frontend
+```powershell
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+Copy-Item .env.example .env
+```
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+cp .env.example .env
+```
+
+Add your key to `backend/.env`, then run:
+
+```bash
+pip install -r requirements.txt
+python -m uvicorn main:app --reload --port 8000
+```
+
+The API runs at `http://localhost:8000`; Swagger UI is available at `http://localhost:8000/docs`.
+
+### 3. Start the frontend
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Frontend runs at `http://localhost:5173`
+The app runs at `http://localhost:5173`.
 
-## Usage
-
-1. **Documents** — upload files or crawl a blog URL; assign them to folders
-2. **Chunking Lab** — pick a strategy and chunk your documents; browse the result
-3. **Embeddings** — generate embeddings; explore the scatter plot
-4. **Chat** — ask a question and inspect the full RAG pipeline in real time
-
-## Running tests
+## Checks
 
 ```bash
+# Backend
 cd backend
-pytest tests/ -v
+python -m pytest tests -q
+
+# Frontend
+cd ../frontend
+npm run lint
+npm run build
 ```
+
+The repository also contains a separate RAG evaluation suite in `backend/tests/rag_evaluation/`. It calls the running API and may use paid OpenAI requests, so it is not part of the default CI job.
 
 ## Project structure
 
-```
+```text
 backend/
-├── api/           # FastAPI routers (documents, chunks, embeddings, chat, folders, metrics)
+├── api/           # FastAPI routes
 ├── models/        # Pydantic models
-├── services/      # Business logic (chunkers, embeddings, LLM, vector store, web crawler)
-├── tests/         # Unit tests + RAG evaluation suite
-├── persistence.py # In-memory data store
+├── services/      # Parsing, chunking, embeddings, retrieval and LLM logic
+├── tests/         # Unit tests and the optional RAG evaluation suite
+├── persistence.py # Local JSON persistence helpers
 └── main.py
 
 frontend/
 └── src/
     ├── api/           # Typed API client
-    ├── components/    # React components (chat, chunks, documents, embeddings, tutorial, …)
-    └── types/         # TypeScript types
+    ├── components/    # Documents, chunks, embeddings, chat, metrics and tutorial
+    └── types/         # Shared TypeScript types
 ```
 
-## Notes
+## Current scope and limits
 
-- All data is stored in memory (ChromaDB) and resets on backend restart.
-- The web crawler supports public blogs; heavy-traffic sites may rate-limit or block requests.
-- Semantic chunking uses sentence-transformers and is slower than fixed-size chunking.
+- Documents, chunks and folders are stored locally as JSON; embeddings persist in local ChromaDB storage.
+- The app is intended for local, single-user learning and experimentation, not production deployment.
+- The current “semantic” chunking option preserves sentence boundaries; it does not compare sentence embeddings.
+- Public websites may rate-limit or block the blog crawler.
+- API use may generate OpenAI charges. Keep keys in `backend/.env`; the file is ignored by Git.
+
+## AI-assisted development
+
+Claude Code and Codex were used during iterative implementation, debugging, refactoring and verification of the web application.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
