@@ -20,9 +20,9 @@ CHROMA_PERSIST_DIR=./chroma_data`}</Pre>
 
         <Step number={2} title="Uruchom backend (FastAPI)">
           <p>Otwórz PowerShell w katalogu backendu:</p>
-          <Pre>{`cd .worktrees/feature/scaffolding/backend`}</Pre>
+          <Pre>{`cd backend`}</Pre>
           <p className="mt-2">Aktywuj środowisko wirtualne <span className="text-warning font-medium">(PowerShell — nie używaj <Code>source</Code>)</span>:</p>
-          <Pre>{`.\\venv\\Scripts\\Activate.ps1`}</Pre>
+          <Pre>{`.\\.venv\\Scripts\\Activate.ps1`}</Pre>
           <Note>Jeśli pojawi się błąd "cannot be loaded because running scripts is disabled", uruchom raz:<br />
             <code className="text-xs">Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser</code>
           </Note>
@@ -33,7 +33,8 @@ CHROMA_PERSIST_DIR=./chroma_data`}</Pre>
 
         <Step number={3} title="Uruchom frontend (React + Vite)">
           <p>Otwórz drugie okno PowerShell:</p>
-          <Pre>{`cd .worktrees/feature/scaffolding/frontend
+          <Pre>{`cd frontend
+npm ci
 npm run dev`}</Pre>
           <p className="text-xs text-muted-foreground mt-1">Frontend działa pod <Code>http://localhost:5173</Code></p>
         </Step>
@@ -136,7 +137,7 @@ npm run dev`}</Pre>
         <Pre>{`cd backend
 .\\.venv\\Scripts\\Activate.ps1
 pytest tests/ -v`}</Pre>
-        <p className="text-sm text-muted-foreground">Oczekiwany wynik: <strong className="text-success">15 passed</strong></p>
+        <p className="text-sm text-muted-foreground">Oczekiwany wynik: <strong className="text-success">wszystkie testy zakończone bez błędów</strong></p>
       </section>
     </div>
   );

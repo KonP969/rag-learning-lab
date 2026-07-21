@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { PromptData } from "../../types";
 import { api } from "../../api/client";
 
@@ -9,10 +9,6 @@ interface PromptBuilderPanelProps {
 export function PromptBuilderPanel({ promptData }: PromptBuilderPanelProps) {
   const [editing, setEditing] = useState(false);
   const [sysPrompt, setSysPrompt] = useState("");
-
-  useEffect(() => {
-    if (promptData?.system_message) setSysPrompt(promptData.system_message);
-  }, [promptData?.system_message]);
 
   async function saveSystemPrompt() {
     await api.updateSystemPrompt(sysPrompt);
@@ -38,7 +34,14 @@ export function PromptBuilderPanel({ promptData }: PromptBuilderPanelProps) {
             <div className="flex items-center justify-between mb-1">
               <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">System prompt</span>
               <button
-                onClick={() => setEditing(!editing)}
+                onClick={() => {
+                  if (editing) {
+                    setEditing(false);
+                  } else {
+                    setSysPrompt(promptData.system_message);
+                    setEditing(true);
+                  }
+                }}
                 className="text-xs text-primary hover:underline"
               >
                 {editing ? "Cancel" : "Edit"}

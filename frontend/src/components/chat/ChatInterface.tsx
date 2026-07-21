@@ -62,11 +62,6 @@ export function ChatInterface() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Close popover when a new message arrives
-  useEffect(() => {
-    setActivePopover(null);
-  }, [messages.length]);
-
   const handleClose = useCallback(() => setActivePopover(null), []);
 
   function handleActivate(rect: DOMRect, num: number, source: RetrievedChunk) {
@@ -78,6 +73,7 @@ export function ChatInterface() {
   function handleSend() {
     const query = input.trim();
     if (!query || loading) return;
+    setActivePopover(null);
     setInput("");
     setLoading(true);
 

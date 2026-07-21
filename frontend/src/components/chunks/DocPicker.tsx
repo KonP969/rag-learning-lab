@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import {
   ChevronDown, ChevronUp, Search, FolderPlus, Folder,
@@ -91,7 +91,7 @@ export function DocPicker({
     setIsOpen(true);
   }
 
-  function close() {
+  const close = useCallback(() => {
     setIsOpen(false);
     setSearch("");
     setCreatingFolder(false);
@@ -99,12 +99,16 @@ export function DocPicker({
     setChunkFilter(lockedChunkFilter ?? "pending");
     setCheckedDocs(new Set());
     setBulkFolderMenuOpen(false);
-  }
+  }, [lockedChunkFilter]);
 
   function toggleCheck(docId: string) {
     setCheckedDocs((prev) => {
       const next = new Set(prev);
-      next.has(docId) ? next.delete(docId) : next.add(docId);
+      if (next.has(docId)) {
+        next.delete(docId);
+      } else {
+        next.add(docId);
+      }
       return next;
     });
   }
@@ -149,7 +153,7 @@ export function DocPicker({
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [isOpen, bulkFolderMenuOpen]);
+  }, [isOpen, bulkFolderMenuOpen, close]);
 
   async function commitCreateFolder() {
     const name = newFolderName.trim();

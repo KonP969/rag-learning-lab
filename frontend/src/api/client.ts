@@ -91,7 +91,7 @@ export const api = {
 };
 
 export interface CrawlEvent {
-  type: "start" | "article" | "error" | "error_fatal" | "done";
+  type: "connecting" | "start" | "article" | "error" | "error_fatal" | "done";
   total?: number;
   current?: number;
   title?: string;
