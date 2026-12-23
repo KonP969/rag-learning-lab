@@ -35,7 +35,7 @@ An interactive local web app for exploring a Retrieval-Augmented Generation (RAG
 
 ### Prerequisites
 
-- Python 3.9+
+- Python 3.9–3.12 (3.12 recommended). Python 3.13+ does not work yet: the pinned `tiktoken==0.7.0` has no wheels for it, so `pip install` tries to compile it and fails without a Rust compiler.
 - Node.js 18+
 - An OpenAI API key for embeddings and chat
 
